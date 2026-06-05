@@ -1,0 +1,12 @@
+Como abrir o dashboard financeiro
+
+1. Abra esta pasta:
+   C:\Users\lucas\Documents\Codex\2026-06-05\quero-que-voc-crie-um-software\outputs
+
+2. Dê dois cliques em:
+   abrir_dashboard.cmd
+
+Ou abra diretamente:
+   index.html
+
+O dashboard funciona no navegador e salva os dados automaticamente no proprio navegador.

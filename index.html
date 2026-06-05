@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle Financeiro Mensal</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #dfe5ef;
+      --blue: #246bfe;
+      --green: #159957;
+      --red: #d64545;
+      --orange: #d9822b;
+      --shadow: 0 14px 35px rgba(23, 32, 51, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.4;
+    }
+
+    button, input, select { font: inherit; }
+    button { border: 0; cursor: pointer; }
+
+    .top {
+      background: #121a2c;
+      color: #fff;
+    }
+
+    .topin, main {
+      width: min(1440px, calc(100% - 32px));
+      margin: auto;
+    }
+
+    .topin {
+      padding: 20px 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #33c481, #246bfe);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 3px 0 0;
+      color: #bdc7d8;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 150px 190px 260px;
+      gap: 10px;
+    }
+
+    .control {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #cfd7e6;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 11px;
+      outline: 0;
+    }
+
+    .control:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(36, 107, 254, .13);
+    }
+
+    main {
+      padding: 24px 0 42px;
+    }
+
+    .grid4, .grid3 {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .grid4 { grid-template-columns: repeat(4, 1fr); }
+    .grid3 { grid-template-columns: repeat(3, 1fr); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      padding: 16px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .metric b {
+      display: block;
+      font-size: clamp(1.35rem, 2vw, 2rem);
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .label, .note, .hint { color: var(--muted); }
+    .label { font-weight: 700; font-size: .88rem; }
+    .note, .hint { font-size: .84rem; }
+
+    .balance { border-left: 5px solid var(--blue); }
+    .income { border-left: 5px solid var(--green); }
+    .expense { border-left: 5px solid var(--red); }
+    .pending { border-left: 5px solid var(--orange); }
+
+    .chart {
+      padding: 16px;
+      min-height: 300px;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .chartbox { height: 232px; }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .sections {
+      display: grid;
+      gap: 16px;
+    }
+
+    .section {
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: 1.5fr 130px 150px 160px 150px auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: .79rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      min-height: 40px;
+      border-radius: 8px;
+      padding: 9px 13px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .btn.small {
+      min-height: 32px;
+      padding: 6px 9px;
+      font-size: .82rem;
+    }
+
+    .btn.secondary {
+      background: #eef2f7;
+      color: #24304a;
+      border: 1px solid var(--line);
+    }
+
+    .btn.danger { background: var(--red); }
+
+    .tablewrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: .91rem;
+    }
+
+    th {
+      background: #f8fafd;
+      color: #4b5568;
+      font-size: .78rem;
+      text-transform: uppercase;
+    }
+
+    .amount { font-weight: 800; white-space: nowrap; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .green { color: var(--green); background: #e6f7ee; }
+    .red { color: var(--red); background: #fdecec; }
+    .orange { color: var(--orange); background: #fff3df; }
+    .blue { color: var(--blue); background: #e8efff; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .totals {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      gap: 12px;
+      justify-content: end;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .totals strong { color: var(--text); }
+    .empty { text-align: center; color: var(--muted); padding: 20px; }
+
+    @media (max-width: 1120px) {
+      .topin, .filters { grid-template-columns: 1fr; }
+      .grid4, .grid3 { grid-template-columns: repeat(2, 1fr); }
+      .form { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 700px) {
+      .topin, main { width: min(100% - 20px, 1440px); }
+      .grid4, .grid3, .form { grid-template-columns: 1fr; }
+      .head { align-items: flex-start; flex-direction: column; }
+      .totals { grid-template-columns: 1fr; justify-content: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="topin">
+      <div class="brand">
+        <div class="logo">R$</div>
+        <div>
+          <h1>Controle Financeiro Mensal</h1>
+          <p class="sub">Entradas, gastos fixos e gastos variáveis em um painel simples.</p>
+        </div>
+      </div>
+      <div class="filters">
+        <input class="control" id="monthFilter" type="month" />
+        <select class="control" id="categoryFilter"><option value="all">Todas as categorias</option></select>
+        <input class="control" id="searchFilter" type="search" placeholder="Pesquisar descrição" />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid4">
+      <div class="card metric balance"><span class="label">Saldo atual do mês</span><b id="balanceValue">R$ 0,00</b><span class="note">Entradas recebidas menos saídas pagas</span></div>
+      <div class="card metric income"><span class="label">Total de entradas</span><b id="incomeValue">R$ 0,00</b><span class="note">Somente valores recebidos</span></div>
+      <div class="card metric expense"><span class="label">Total de saídas</span><b id="expenseValue">R$ 0,00</b><span class="note">Fixos pagos + variáveis pagos</span></div>
+      <div class="card metric pending"><span class="label">Pendentes em destaque</span><b id="pendingValue">R$ 0,00</b><span class="note">Não afetam o saldo atual</span></div>
+    </section>
+
+    <section class="grid3">
+      <div class="card chart"><div class="head"><h2>Entradas x Saídas</h2><span class="hint">Recebidas e pagas</span></div><div class="chartbox"><canvas id="flowChart"></canvas></div></div>
+      <div class="card chart"><div class="head"><h2>Gastos por categoria</h2><span class="hint">Somente pagos</span></div><div class="chartbox"><canvas id="categoryChart"></canvas></div></div>
+      <div class="card chart"><div class="head"><h2>Fixos x Variáveis</h2><span class="hint">Somente pagos</span></div><div class="chartbox"><canvas id="typeChart"></canvas></div></div>
+    </section>
+
+    <section class="sections" id="sections"></section>
+  </main>
+
+  <script>
+    const storageKey = "financeiro.dashboard.v1";
+    const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const dateFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+    const defs = {
+      incomes: { title: "Entradas", hint: "Recebidas entram no saldo", form: "incomeForm", table: "incomeTable", kind: "Origem", date: "Data", ok: "received", wait: "pending", okText: "Recebido", waitText: "Pendente", cats: ["Salário", "Venda", "Pix", "Extra", "Outros"] },
+      fixed: { title: "Gastos Fixos", hint: "Pagos saem do saldo", form: "fixedForm", table: "fixedTable", kind: "Categoria", date: "Vencimento", ok: "paid", wait: "unpaid", okText: "Pago", waitText: "Não pago", cats: ["Aluguel", "Internet", "Energia", "Água", "Faculdade", "Assinaturas", "Outros"] },
+      variable: { title: "Gastos Variáveis", hint: "Dia a dia organizado por categoria", form: "variableForm", table: "variableTable", kind: "Categoria", date: "Data", ok: "paid", wait: "unpaid", okText: "Pago", waitText: "Não pago", cats: ["Mercado", "Comida", "Passeio", "Transporte", "Roupa", "Saúde", "Lazer", "Outros"] }
+    };
+
+    let state = load();
+    let edit = { incomes: null, fixed: null, variable: null };
+
+    document.querySelector("#monthFilter").value = currentMonth;
+    document.querySelector("#sections").innerHTML = Object.entries(defs).map(([type, d]) => sectionHtml(type, d)).join("");
+    document.querySelectorAll("input[type=date]").forEach(input => input.value = new Date().toISOString().slice(0, 10));
+    Object.keys(defs).forEach(type => bindForm(type));
+    ["monthFilter", "categoryFilter", "searchFilter"].forEach(id => document.querySelector("#" + id).addEventListener(id === "searchFilter" ? "input" : "change", render));
+    addEventListener("resize", renderCharts);
+    render();
+
+    function sectionHtml(type, d) {
+      const color = type === "incomes" ? "green" : type === "fixed" ? "red" : "orange";
+      return `<article class="card section"><div class="head"><h2>${d.title}</h2><span class="pill ${color}">${d.hint}</span></div><form class="form" id="${d.form}"><label>Descrição<input class="control" name="description" required placeholder="Ex: ${d.cats[0]}"></label><label>Valor<input class="control" name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label>${d.date}<input class="control" name="date" type="date" required></label><label>${d.kind}<select class="control" name="category" required>${d.cats.map(c => `<option>${c}</option>`).join("")}</select></label><label>Status<select class="control" name="status"><option value="${d.ok}">${d.okText}</option><option value="${d.wait}">${d.waitText}</option></select></label><button class="btn">Adicionar</button></form><div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Valor</th><th>Data</th><th>${d.kind}</th><th>Status</th><th>Ações</th></tr></thead><tbody id="${d.table}"></tbody></table></div><div class="totals"><span>Total ${type === "incomes" ? "recebido" : "pago"}: <strong id="${type}Ok">R$ 0,00</strong></span><span>Total pendente: <strong id="${type}Wait">R$ 0,00</strong></span></div></article>`;
+    }
+
+    function load() {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) return JSON.parse(saved);
+      return {
+        incomes: [rec("Salário", 4200, 5, "Salário", "received"), rec("Venda online", 650, 12, "Venda", "received"), rec("Freelance", 900, 22, "Extra", "pending")],
+        fixed: [rec("Aluguel", 1350, 10, "Aluguel", "paid"), rec("Internet", 120, 15, "Internet", "paid"), rec("Energia", 210, 18, "Energia", "unpaid")],
+        variable: [rec("Mercado da semana", 380, 8, "Mercado", "paid"), rec("Aplicativo de transporte", 58, 11, "Transporte", "paid"), rec("Jantar", 140, 16, "Comida", "unpaid")]
+      };
+    }
+
+    function rec(description, amount, day, category, status) {
+      return { id: crypto.randomUUID(), description, amount, date: `${currentMonth}-${String(day).padStart(2, "0")}`, category, status };
+    }
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function bindForm(type) {
+      const form = document.querySelector("#" + defs[type].form);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        const item = { id: edit[type] || crypto.randomUUID(), description: data.description.trim(), amount: Number(data.amount), date: data.date, category: data.category, status: data.status };
+        if (edit[type]) state[type] = state[type].map(record => record.id === edit[type] ? item : record);
+        else state[type].push(item);
+        edit[type] = null;
+        form.querySelector("button").textContent = "Adicionar";
+        form.reset();
+        form.date.value = new Date().toISOString().slice(0, 10);
+        save();
+        render();
+      });
+    }
+
+    function filtered(type) {
+      const month = monthFilter.value;
+      const category = categoryFilter.value;
+      const search = searchFilter.value.trim().toLowerCase();
+      return state[type].filter(item => (!month || item.date.slice(0, 7) === month) && (category === "all" || item.category === category) && (!search || item.description.toLowerCase().includes(search)));
+    }
+
+    function render() {
+      syncCategories();
+      const incomes = filtered("incomes"), fixed = filtered("fixed"), variable = filtered("variable");
+      const incomeReceived = sum(incomes, "received"), incomePending = sum(incomes, "pending");
+      const fixedPaid = sum(fixed, "paid"), fixedPending = sum(fixed, "unpaid");
+      const variablePaid = sum(variable, "paid"), variablePending = sum(variable, "unpaid");
+      balanceValue.textContent = money.format(incomeReceived - fixedPaid - variablePaid);
+      incomeValue.textContent = money.format(incomeReceived);
+      expenseValue.textContent = money.format(fixedPaid + variablePaid);
+      pendingValue.textContent = money.format(incomePending + fixedPending + variablePending);
+      incomesOk.textContent = money.format(incomeReceived);
+      incomesWait.textContent = money.format(incomePending);
+      fixedOk.textContent = money.format(fixedPaid);
+      fixedWait.textContent = money.format(fixedPending);
+      variableOk.textContent = money.format(variablePaid);
+      variableWait.textContent = money.format(variablePending);
+      drawTable("incomes", incomes);
+      drawTable("fixed", fixed);
+      drawTable("variable", variable);
+      renderCharts();
+    }
+
+    function syncCategories() {
+      const selected = categoryFilter.value || "all";
+      const categories = new Set();
+      Object.keys(state).forEach(type => state[type].forEach(item => categories.add(item.category)));
+      categoryFilter.innerHTML = `<option value="all">Todas as categorias</option>` + [...categories].sort((a, b) => a.localeCompare(b, "pt-BR")).map(category => `<option>${category}</option>`).join("");
+      categoryFilter.value = [...categories].includes(selected) ? selected : "all";
+    }
+
+    function drawTable(type, rows) {
+      const d = defs[type];
+      const tbody = document.querySelector("#" + d.table);
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Nenhum registro encontrado.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(item => `<tr><td>${esc(item.description)}</td><td class="amount">${money.format(item.amount)}</td><td>${dateFmt.format(new Date(item.date + "T00:00:00Z"))}</td><td><span class="pill blue">${esc(item.category)}</span></td><td><span class="pill ${item.status === d.ok ? "green" : "orange"}">${item.status === d.ok ? d.okText : d.waitText}</span></td><td><div class="actions"><button class="btn small secondary" onclick="toggleItem('${type}','${item.id}')">${item.status === d.ok ? "Marcar pendente" : "Marcar pago/recebido"}</button><button class="btn small secondary" onclick="editItem('${type}','${item.id}')">Editar</button><button class="btn small danger" onclick="deleteItem('${type}','${item.id}')">Excluir</button></div></td></tr>`).join("");
+    }
+
+    function toggleItem(type, id) {
+      const item = state[type].find(record => record.id === id);
+      const d = defs[type];
+      item.status = item.status === d.ok ? d.wait : d.ok;
+      save();
+      render();
+    }
+
+    function editItem(type, id) {
+      const item = state[type].find(record => record.id === id);
+      const form = document.querySelector("#" + defs[type].form);
+      form.description.value = item.description;
+      form.amount.value = item.amount;
+      form.date.value = item.date;
+      form.category.value = item.category;
+      form.status.value = item.status;
+      edit[type] = id;
+      form.querySelector("button").textContent = "Salvar";
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function deleteItem(type, id) {
+      state[type] = state[type].filter(item => item.id !== id);
+      save();
+      render();
+    }
+
+    function sum(rows, status) {
+      return rows.filter(item => item.status === status).reduce((total, item) => total + Number(item.amount || 0), 0);
+    }
+
+    function renderCharts() {
+      const incomes = filtered("incomes"), fixed = filtered("fixed"), variable = filtered("variable");
+      const incomeReceived = sum(incomes, "received"), fixedPaid = sum(fixed, "paid"), variablePaid = sum(variable, "paid");
+      bars(flowChart, [["Entradas", incomeReceived, "#159957"], ["Saídas", fixedPaid + variablePaid, "#d64545"]]);
+      const byCategory = {};
+      [...fixed, ...variable].filter(item => item.status === "paid").forEach(item => byCategory[item.category] = (byCategory[item.category] || 0) + item.amount);
+      donut(categoryChart, Object.entries(byCategory));
+      donut(typeChart, [["Fixos", fixedPaid], ["Variáveis", variablePaid]]);
+    }
+
+    function setup(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = devicePixelRatio || 1;
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function bars(canvas, items) {
+      const { ctx, w, h } = setup(canvas);
+      const max = Math.max(...items.map(item => item[1]), 1);
+      const barWidth = Math.min(86, (w - 80) / items.length);
+      const gap = (w - barWidth * items.length) / (items.length + 1);
+      const bottom = h - 48;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#667085";
+      ctx.font = "12px Segoe UI";
+      ctx.fillText("Comparativo do mês", 4, 14);
+      items.forEach((item, index) => {
+        const barHeight = (bottom - 26) * item[1] / max;
+        const x = gap + index * (barWidth + gap);
+        const y = bottom - barHeight;
+        rect(ctx, x, y, barWidth, barHeight || 2, 7, item[2]);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#172033";
+        ctx.font = "700 13px Segoe UI";
+        ctx.fillText(money.format(item[1]), x + barWidth / 2, Math.max(24, y - 8));
+        ctx.fillStyle = "#667085";
+        ctx.font = "12px Segoe UI";
+        ctx.fillText(item[0], x + barWidth / 2, h - 18);
+      });
+      ctx.textAlign = "left";
+    }
+
+    function donut(canvas, items) {
+      const { ctx, w, h } = setup(canvas);
+      const colors = ["#246bfe", "#159957", "#d64545", "#d9822b", "#6f5bd8", "#0f8b8d", "#c0448f"];
+      const total = items.reduce((acc, item) => acc + item[1], 0);
+      const cx = w * .38, cy = h * .48, radius = Math.min(w, h) * .27;
+      ctx.clearRect(0, 0, w, h);
+      if (!total) {
+        ctx.fillStyle = "#667085";
+        ctx.textAlign = "center";
+        ctx.fillText("Sem dados pagos para o filtro atual", w / 2, h / 2);
+        ctx.textAlign = "left";
+        return;
+      }
+      let start = -Math.PI / 2;
+      items.forEach((item, index) => {
+        const slice = item[1] / total * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, start + slice);
+        ctx.closePath();
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fill();
+        start += slice;
+      });
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * .58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#172033";
+      ctx.font = "800 15px Segoe UI";
+      ctx.textAlign = "center";
+      ctx.fillText(money.format(total), cx, cy + 5);
+      ctx.textAlign = "left";
+      let y = 38, x = Math.min(w - 125, cx + radius + 26);
+      items.forEach((item, index) => {
+        rect(ctx, x, y - 10, 10, 10, 3, colors[index % colors.length]);
+        ctx.fillStyle = "#172033";
+        ctx.font = "12px Segoe UI";
+        ctx.fillText(item[0], x + 16, y);
+        ctx.fillStyle = "#667085";
+        ctx.fillText(money.format(item[1]), x + 16, y + 16);
+        y += 40;
+      });
+    }
+
+    function rect(ctx, x, y, width, height, radius, color) {
+      const r = Math.min(radius, Math.abs(height) / 2, width / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char]));
+    }
+  </script>
+</body>
+</html>
